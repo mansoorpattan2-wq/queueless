@@ -153,6 +153,30 @@ flutter analyze
 flutter test
 ```
 
+## REST API integration
+
+QueueLess uses the existing Dio `ApiService` for:
+
+- `GET /health` reachability checks.
+- `POST /queue-requests` request submission.
+- Centralized `getJson`, `postJson`, and `putJson` operations.
+- JSON models, timeout handling, status-code mapping, and `ApiException` messages.
+
+The API base URL is configured with `--dart-define=QUEUELESS_API_URL=https://your-api.example`. No production endpoint or fake data is included.
+
+The existing local Drift database remains the source of request cache and saved queue state. Failed synchronization preserves local records.
+
+## Refresh and pagination
+
+My Queues supports pull-to-refresh through `RefreshIndicator`, which triggers the existing synchronization service and preserves cached data.
+
+No server request-list or pagination endpoint is documented, so real infinite-scroll pagination is not simulated.
+
+## Task 05 documentation
+
+- [API implementation](docs/task-05-api-implementation.md)
+- [API test report](docs/task-05-api-test-report.md)
+
 ## Author / contributor
 
 Submitted for RabTech Academy Internship Task 03.

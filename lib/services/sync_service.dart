@@ -1,5 +1,4 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:dio/dio.dart';
 
 import 'api_service.dart';
 import 'request_repository.dart';
@@ -88,19 +87,15 @@ class SyncService {
         version: version.toInt(),
         acceptedAt: DateTime.parse(accepted),
       );
-    } on DioException catch (error) {
-      if (error.response?.statusCode == 409) {
+    } on ApiException catch (error) {
+      if (error.type == ApiErrorType.conflict) {
         await repository.setStatus(
           request.id,
           'conflict',
-          error: 'The server reported a version conflict.',
+          error: error.message,
         );
       } else {
-        await repository.setStatus(
-          request.id,
-          'failed',
-          error: error.message ?? 'Unable to reach the server.',
-        );
+        await repository.setStatus(request.id, 'failed', error: error.message);
       }
     } on Object catch (error) {
       await repository.setStatus(request.id, 'failed', error: error.toString());

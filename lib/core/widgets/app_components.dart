@@ -236,3 +236,53 @@ class AppEmptyState extends StatelessWidget {
     );
   }
 }
+
+class AppLoadingSkeleton extends StatelessWidget {
+  const AppLoadingSkeleton({super.key, this.itemCount = 4});
+
+  final int itemCount;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.separated(
+      padding: const EdgeInsets.all(20),
+      itemCount: itemCount,
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      itemBuilder: (_, _) => const Card(
+        child: Padding(
+          padding: EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _SkeletonLine(width: 110, height: 12),
+              SizedBox(height: 14),
+              _SkeletonLine(width: 220, height: 18),
+              SizedBox(height: 8),
+              _SkeletonLine(width: 170, height: 12),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SkeletonLine extends StatelessWidget {
+  const _SkeletonLine({required this.width, required this.height});
+
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF293750) : const Color(0xFFE7ECF4),
+        borderRadius: BorderRadius.circular(8),
+      ),
+    );
+  }
+}

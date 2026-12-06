@@ -35,6 +35,11 @@ final syncBusyProvider = NotifierProvider<SyncBusyNotifier, bool>(
   SyncBusyNotifier.new,
 );
 
+final refreshMessageProvider =
+    NotifierProvider<RefreshMessageNotifier, String?>(
+      RefreshMessageNotifier.new,
+    );
+
 final savedRequestsProvider = StreamProvider<List<QueueRequest>>(
   (ref) => ref.watch(requestRepositoryProvider).watchSaved(),
 );
@@ -65,6 +70,13 @@ class SyncBusyNotifier extends Notifier<bool> {
   bool build() => false;
 
   void setBusy(bool value) => state = value;
+}
+
+class RefreshMessageNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void setMessage(String? message) => state = message;
 }
 
 class QueueFilterNotifier extends Notifier<QueueFilter> {

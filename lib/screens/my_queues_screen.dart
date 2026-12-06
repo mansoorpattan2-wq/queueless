@@ -33,6 +33,28 @@ class _MyQueuesScreenState extends ConsumerState<MyQueuesScreen> {
     }
   }
 
+  Future<void> _refresh() async {
+    final busy = ref.read(syncBusyProvider);
+    if (busy) return;
+    ref.read(syncBusyProvider.notifier).setBusy(true);
+    try {
+      if (!AppConfig.hasBackend) {
+        ref
+            .read(refreshMessageProvider.notifier)
+            .setMessage('Offline mode: cached requests remain available.');
+        return;
+      }
+      await ref.read(syncServiceProvider).syncAll();
+      ref.read(refreshMessageProvider.notifier).setMessage(null);
+    } catch (_) {
+      ref
+          .read(refreshMessageProvider.notifier)
+          .setMessage('Could not refresh. Cached requests remain available.');
+    } finally {
+      ref.read(syncBusyProvider.notifier).setBusy(false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.listen(connectivityProvider, (previous, next) {
@@ -51,7 +73,7 @@ class _MyQueuesScreenState extends ConsumerState<MyQueuesScreen> {
     return Scaffold(
       body: SafeArea(
         child: requests.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const AppLoadingSkeleton(),
           error: (e, _) => Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
@@ -74,162 +96,169 @@ class _MyQueuesScreenState extends ConsumerState<MyQueuesScreen> {
     }
     return ResponsiveLayout(
       maxWidth: 1000,
-      child: ListView(
-        padding: const EdgeInsets.only(top: 20, bottom: 20),
-        children: [
-          Row(
-            children: [
-              Container(
-                height: 44,
-                width: 44,
-                decoration: BoxDecoration(
-                  color: AppTheme.navy,
-                  borderRadius: BorderRadius.circular(14),
+      child: RefreshIndicator(
+        onRefresh: _refresh,
+        child: ListView(
+          padding: const EdgeInsets.only(top: 20, bottom: 20),
+          children: [
+            Row(
+              children: [
+                Container(
+                  height: 44,
+                  width: 44,
+                  decoration: BoxDecoration(
+                    color: AppTheme.navy,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Icon(
+                    Icons.hourglass_bottom_rounded,
+                    color: Colors.white,
+                  ),
                 ),
-                child: const Icon(
-                  Icons.hourglass_bottom_rounded,
-                  color: Colors.white,
-                ),
-              ),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'QueueLess',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.navy,
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'QueueLess',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: AppTheme.navy,
+                        ),
                       ),
+                      Text(
+                        "Your time matters. Your queue doesn't.",
+                        style: TextStyle(fontSize: 11, color: AppTheme.muted),
+                      ),
+                    ],
+                  ),
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      tooltip: 'Sync requests',
+                      onPressed: ref.watch(syncBusyProvider) ? null : _sync,
+                      icon: ref.watch(syncBusyProvider)
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.sync_rounded),
                     ),
-                    Text(
-                      "Your time matters. Your queue doesn't.",
-                      style: TextStyle(fontSize: 11, color: AppTheme.muted),
+                    IconButton(
+                      tooltip: 'Open profile',
+                      onPressed: () => Navigator.of(context).push(
+                        PageRouteBuilder<void>(
+                          transitionDuration: const Duration(milliseconds: 320),
+                          pageBuilder: (_, animation, secondaryAnimation) =>
+                              const UserProfileScreen(),
+                          transitionsBuilder: (
+                            _,
+                            animation,
+                            secondaryAnimation,
+                            child,
+                          ) => FadeTransition(opacity: animation, child: child),
+                        ),
+                      ),
+                      icon: const Icon(Icons.person_outline_rounded),
                     ),
                   ],
                 ),
-              ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    tooltip: 'Sync requests',
-                    onPressed: ref.watch(syncBusyProvider) ? null : _sync,
-                    icon: ref.watch(syncBusyProvider)
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.sync_rounded),
-                  ),
-                  IconButton(
-                    tooltip: 'Open profile',
-                    onPressed: () => Navigator.of(context).push(
-                      PageRouteBuilder<void>(
-                        transitionDuration: const Duration(milliseconds: 320),
-                        pageBuilder: (_, animation, secondaryAnimation) =>
-                            const UserProfileScreen(),
-                        transitionsBuilder: (
-                          _,
-                          animation,
-                          secondaryAnimation,
-                          child,
-                        ) => FadeTransition(opacity: animation, child: child),
-                      ),
-                    ),
-                    icon: const Icon(Icons.person_outline_rounded),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 30),
-          const Text(
-            'My queues',
-            style: TextStyle(
-              fontSize: 25,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.navy,
-            ),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'Here is what is happening with your queues.',
-            style: TextStyle(color: AppTheme.muted),
-          ),
-          const SizedBox(height: 20),
-          Container(
-            padding: const EdgeInsets.all(13),
-            decoration: BoxDecoration(
-              color: online ? const Color(0xFFEAF2FF) : const Color(0xFFFFF7E8),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  online ? Icons.wifi_rounded : Icons.wifi_off_rounded,
-                  color: online ? AppTheme.blue : Colors.orange,
-                  size: 20,
-                ),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: Text(
-                    '${online ? 'Online' : 'Offline'} · ${lastSynced == null ? 'Not synced yet' : 'Last synced ${DateFormat.jm().format(lastSynced)}'}',
-                    style: const TextStyle(
-                      color: AppTheme.navy,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                if (!AppConfig.hasBackend)
-                  const Tooltip(
-                    message: 'Backend URL is not configured',
-                    child: Icon(
-                      Icons.info_outline,
-                      color: AppTheme.muted,
-                      size: 18,
-                    ),
-                  ),
               ],
             ),
-          ),
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              _tab('Active', 0),
-              const SizedBox(width: 8),
-              _tab('Previous', 1),
-              const SizedBox(width: 8),
-              _tab('Saved', 2),
-            ],
-          ),
-          const SizedBox(height: 18),
-          ..._filtered(items).map(
-            (r) => Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: _requestCard(r),
-            ),
-          ),
-          if (_filtered(items).isEmpty) _emptyState(),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 54,
-            child: FilledButton.icon(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const CreateRequestScreen()),
-              ),
-              icon: const Icon(Icons.add),
-              label: const Text(
-                'Create new request',
-                style: TextStyle(fontWeight: FontWeight.bold),
+            const SizedBox(height: 30),
+            const Text(
+              'My queues',
+              style: TextStyle(
+                fontSize: 25,
+                fontWeight: FontWeight.bold,
+                color: AppTheme.navy,
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: 6),
+            const Text(
+              'Here is what is happening with your queues.',
+              style: TextStyle(color: AppTheme.muted),
+            ),
+            const SizedBox(height: 20),
+            Container(
+              padding: const EdgeInsets.all(13),
+              decoration: BoxDecoration(
+                color: online
+                    ? const Color(0xFFEAF2FF)
+                    : const Color(0xFFFFF7E8),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    online ? Icons.wifi_rounded : Icons.wifi_off_rounded,
+                    color: online ? AppTheme.blue : Colors.orange,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Text(
+                      '${online ? 'Online' : 'Offline'} · ${lastSynced == null ? 'Not synced yet' : 'Last synced ${DateFormat.jm().format(lastSynced)}'}',
+                      style: const TextStyle(
+                        color: AppTheme.navy,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  if (!AppConfig.hasBackend)
+                    const Tooltip(
+                      message: 'Backend URL is not configured',
+                      child: Icon(
+                        Icons.info_outline,
+                        color: AppTheme.muted,
+                        size: 18,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            Row(
+              children: [
+                _tab('Active', 0),
+                const SizedBox(width: 8),
+                _tab('Previous', 1),
+                const SizedBox(width: 8),
+                _tab('Saved', 2),
+              ],
+            ),
+            const SizedBox(height: 18),
+            ..._filtered(items).map(
+              (r) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _requestCard(r),
+              ),
+            ),
+            if (_filtered(items).isEmpty) _emptyState(),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 54,
+              child: FilledButton.icon(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const CreateRequestScreen(),
+                  ),
+                ),
+                icon: const Icon(Icons.add),
+                label: const Text(
+                  'Create new request',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
