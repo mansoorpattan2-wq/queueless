@@ -1,0 +1,336 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:intl/intl.dart';
+
+import '../core/constants/app_config.dart';
+import '../core/database/app_database.dart';
+import '../core/theme/app_theme.dart';
+import '../core/widgets/app_components.dart';
+import '../core/widgets/responsive_layout.dart';
+import '../providers/app_providers.dart';
+import 'create_request_screen.dart';
+import 'request_details_screen.dart';
+import 'user_profile_screen.dart';
+
+class MyQueuesScreen extends ConsumerStatefulWidget {
+  const MyQueuesScreen({super.key});
+  @override
+  ConsumerState<MyQueuesScreen> createState() => _MyQueuesScreenState();
+}
+
+class _MyQueuesScreenState extends ConsumerState<MyQueuesScreen> {
+  int selectedTab = 0;
+
+  Future<void> _sync() async {
+    final busy = ref.read(syncBusyProvider);
+    if (busy) return;
+    ref.read(syncBusyProvider.notifier).setBusy(true);
+    try {
+      await ref.read(syncServiceProvider).syncAll();
+    } finally {
+      ref.read(syncBusyProvider.notifier).setBusy(false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(connectivityProvider, (previous, next) {
+      final wasOnline =
+          previous?.asData?.value.any((e) => e != ConnectivityResult.none) ??
+          false;
+      final isOnline =
+          next.asData?.value.any((e) => e != ConnectivityResult.none) ?? false;
+      if (isOnline && !wasOnline) unawaited(_sync());
+    });
+    final requests = ref.watch(requestsProvider);
+    final connectivity = ref.watch(connectivityProvider);
+    final online =
+        connectivity.asData?.value.any((e) => e != ConnectivityResult.none) ??
+        false;
+    return Scaffold(
+      body: SafeArea(
+        child: requests.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text('Could not load saved requests. $e'),
+            ),
+          ),
+          data: (items) => _content(items, online),
+        ),
+      ),
+    );
+  }
+
+  Widget _content(List<QueueRequest> items, bool online) {
+    DateTime? lastSynced;
+    for (final request in items) {
+      final value = request.lastSyncedAt;
+      if (value != null && (lastSynced == null || value.isAfter(lastSynced))) {
+        lastSynced = value;
+      }
+    }
+    return ResponsiveLayout(
+      maxWidth: 1000,
+      child: ListView(
+        padding: const EdgeInsets.only(top: 20, bottom: 20),
+        children: [
+          Row(
+            children: [
+              Container(
+                height: 44,
+                width: 44,
+                decoration: BoxDecoration(
+                  color: AppTheme.navy,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.hourglass_bottom_rounded,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'QueueLess',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.navy,
+                      ),
+                    ),
+                    Text(
+                      "Your time matters. Your queue doesn't.",
+                      style: TextStyle(fontSize: 11, color: AppTheme.muted),
+                    ),
+                  ],
+                ),
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: 'Sync requests',
+                    onPressed: ref.watch(syncBusyProvider) ? null : _sync,
+                    icon: ref.watch(syncBusyProvider)
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.sync_rounded),
+                  ),
+                  IconButton(
+                    tooltip: 'Open profile',
+                    onPressed: () => Navigator.of(context).push(
+                      PageRouteBuilder<void>(
+                        transitionDuration: const Duration(milliseconds: 320),
+                        pageBuilder: (_, animation, secondaryAnimation) =>
+                            const UserProfileScreen(),
+                        transitionsBuilder:
+                            (_, animation, secondaryAnimation, child) =>
+                                FadeTransition(opacity: animation, child: child),
+                      ),
+                    ),
+                    icon: const Icon(Icons.person_outline_rounded),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 30),
+          const Text(
+            'My queues',
+            style: TextStyle(
+              fontSize: 25,
+              fontWeight: FontWeight.bold,
+              color: AppTheme.navy,
+            ),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Here is what is happening with your queues.',
+            style: TextStyle(color: AppTheme.muted),
+          ),
+          const SizedBox(height: 20),
+          Container(
+            padding: const EdgeInsets.all(13),
+            decoration: BoxDecoration(
+              color: online ? const Color(0xFFEAF2FF) : const Color(0xFFFFF7E8),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  online ? Icons.wifi_rounded : Icons.wifi_off_rounded,
+                  color: online ? AppTheme.blue : Colors.orange,
+                  size: 20,
+                ),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Text(
+                    '${online ? 'Online' : 'Offline'} · ${lastSynced == null ? 'Not synced yet' : 'Last synced ${DateFormat.jm().format(lastSynced)}'}',
+                    style: const TextStyle(
+                      color: AppTheme.navy,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                if (!AppConfig.hasBackend)
+                  const Tooltip(
+                    message: 'Backend URL is not configured',
+                    child: Icon(
+                      Icons.info_outline,
+                      color: AppTheme.muted,
+                      size: 18,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              _tab('Active', 0),
+              const SizedBox(width: 8),
+              _tab('Previous', 1),
+              const SizedBox(width: 8),
+              _tab('Saved', 2),
+            ],
+          ),
+          const SizedBox(height: 18),
+          ..._filtered(items).map(
+            (r) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _requestCard(r),
+            ),
+          ),
+          if (_filtered(items).isEmpty) _emptyState(),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 54,
+            child: FilledButton.icon(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const CreateRequestScreen()),
+              ),
+              icon: const Icon(Icons.add),
+              label: const Text(
+                'Create new request',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<QueueRequest> _filtered(List<QueueRequest> items) =>
+      switch (selectedTab) {
+        0 => items.where((r) => r.syncStatus == 'synced').toList(),
+        1 => items.where((r) => r.syncStatus == 'conflict').toList(),
+        _ =>
+          items
+              .where(
+                (r) => r.syncStatus != 'synced' && r.syncStatus != 'conflict',
+              )
+              .toList(),
+      };
+
+  Widget _tab(String label, int index) => Expanded(
+    child: InkWell(
+      onTap: () => setState(() => selectedTab = index),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          color: selectedTab == index ? AppTheme.navy : Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: selectedTab == index ? AppTheme.navy : AppTheme.border,
+          ),
+        ),
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: selectedTab == index ? Colors.white : AppTheme.muted,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _requestCard(QueueRequest r) => InkWell(
+    onTap: () => Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => RequestDetailsScreen(requestId: r.id)),
+    ),
+    borderRadius: BorderRadius.circular(18),
+    child: Container(
+      padding: const EdgeInsets.all(17),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppTheme.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.medical_services_outlined, color: AppTheme.blue),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  r.serviceCategory,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            r.location,
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
+              color: AppTheme.navy,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            r.syncStatus == 'synced'
+                ? 'Token ${r.serverToken}'
+                : 'Not confirmed yet · ${r.customerName}',
+            style: const TextStyle(color: AppTheme.muted),
+          ),
+          if (r.syncStatus != 'synced')
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: () => ref.read(syncServiceProvider).syncOne(r.id),
+                icon: const Icon(Icons.refresh),
+                label: const Text('Retry sync'),
+              ),
+            ),
+          AppStatusBadge(status: r.syncStatus),
+        ],
+      ),
+    ),
+  );
+
+  Widget _emptyState() => const AppEmptyState(
+    title: 'Nothing here yet',
+    message: 'Your queue requests will appear here.',
+  );
+}
