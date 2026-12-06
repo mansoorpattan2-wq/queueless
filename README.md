@@ -1,51 +1,198 @@
 # QueueLess
 
-## RabTech Academy Internship — Task 03
+<p align="center">
+  <strong>Offline-first queue request management for smarter, simpler waiting.</strong>
+</p>
 
-QueueLess is an offline-first Flutter application for creating and tracking customer queue requests. Requests are stored in a local Drift/SQLite database first, then synchronized when a configured backend is available.
+<p align="center">
+  RabTech Academy Internship Capstone
+</p>
 
-## Problem statement
+<p align="center">
+  <a href="https://github.com/mansoorpattan2-wq/queueless"><img src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github" alt="GitHub Repository"></a>
+  <a href="#-installation"><img src="https://img.shields.io/badge/Flutter-3.0+-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter"></a>
+  <a href="#-technology-stack"><img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android"></a>
+</p>
 
-People need a clear and reliable way to submit queue requests while tracking their status without depending entirely on a live network connection. QueueLess provides a simple request workflow, persistent local storage, synchronization retry support, and clear feedback about whether an official server token has been issued.
+---
 
-## Features
+## 📱 Overview
 
-- Offline-first request creation and persistence
-- Active, previous, and saved request sections
-- Request details with status, timestamps, notes, and sync information
-- Connectivity awareness and synchronization controls
-- Persistent light and dark themes
-- Persistent onboarding completion
-- Responsive layouts for phones and tablets
-- Loading, empty, error, and retry states
-- Smooth page and card interactions
+**QueueLess** is a cross-platform Flutter application for creating and tracking queue requests. It combines an offline-first Drift/SQLite database with Riverpod state management, connectivity-aware synchronization, REST API support, responsive Material 3 UI, and persisted user preferences.
 
-## Four-screen experience
+Requests are saved locally first. Official queue tokens are displayed only after the configured backend accepts and confirms a synchronization request.
 
-1. **Onboarding** — Introduces QueueLess and its offline-first value proposition before a single-tap Get Started action.
-2. **Home feed** — Displays active, previous, and saved requests with status badges, connectivity information, and synchronized/request actions.
-3. **Item details** — Shows complete request information, official token status, timestamps, sync errors, and retry controls.
-4. **User profile** — Presents profile and app preferences, with a persisted Light/Dark mode switch.
+---
 
-## Responsive architecture
+## ✨ Features
 
-The UI uses `MediaQuery`, `LayoutBuilder`, `SafeArea`, `Flexible`, `Expanded`, constrained responsive containers, adaptive padding, and wrapped content. Screens support small phones, standard phones, large phones, and tablet-width layouts without fixed viewport assumptions.
+- Offline-first local request creation and retrieval
+- Active, previous, and saved request views
+- Search, status filtering, category filtering, and sorting
+- Detailed request status and synchronization information
+- Stable idempotency keys for safe retries
+- Automatic and manual synchronization
+- Pull-to-refresh request synchronization
+- Persisted Light and Dark themes
+- Persisted onboarding completion
+- Responsive phone and tablet layouts
+- Loading skeletons, empty states, network banners, and retry actions
+- Android local notifications after accepted synchronization
+- Secure local Android release signing configuration
 
-## Theme system
+---
 
-Reusable theme tokens in `lib/core/theme/app_theme.dart` define primary, secondary, background, surface, success, warning, border, radius, elevation, card, input, and typography styling. `ThemeModeNotifier` persists the selected Light/Dark mode through Shared Preferences.
+## 🧭 Application Screens
 
-## Technology stack
+| Screen | Purpose |
+|---|---|
+| **Onboarding** | Introduces QueueLess and explains the offline-first experience |
+| **Home Feed** | Displays and manages active, previous, and saved requests |
+| **Request Details** | Shows tokens, status, timestamps, notes, sync errors, and retry actions |
+| **Create Request** | Saves a new queue request locally before synchronization |
+| **User Profile** | Provides app information and persisted theme preferences |
+
+---
+
+## 📚 Internship Task Progress
+
+### ✅ Task 02 — Offline-first Request Management
+
+- Drift/SQLite local persistence
+- Local request creation and details
+- Pending, failed, syncing, conflict, and synced states
+- Connectivity monitoring and repeat-safe retries
+- Existing acceptance and offline demo documentation
+
+**Documentation:**
+
+- [Task 02 Acceptance Report](docs/task-02-acceptance-report.md)
+- [Task 02 Offline Demo Script](docs/task-02-offline-demo-script.md)
+
+### ✅ Task 03 — UI, Responsiveness & Theme System
+
+- Four-screen responsive application experience
+- Material 3 theme tokens
+- Light/Dark mode persistence
+- Reusable cards, buttons, fields, badges, loading, and empty states
+- Smooth transitions and micro-interactions
+
+### ✅ Task 04 — State Management & Offline Storage
+
+- Riverpod providers for requests, saved queues, pending synchronization, filters, and themes
+- Persisted `isSaved` state in the existing `QueueRequests` table
+- No duplicate favorites database table
+- Safe database schema migration
+
+**Documentation:**
+
+- [State & Offline Implementation](docs/task-state-offline-implementation.md)
+- [State & Offline Test Report](docs/task-state-offline-test-report.md)
+
+### ✅ Task 05 — REST API Integration & Network Handling
+
+- Dio-based GET, POST, and PUT operations
+- Configurable API base URL
+- JSON submission and acceptance models
+- Centralized timeout, network, unauthorized, conflict, server, and malformed-response handling
+- Pull-to-refresh synchronization
+- Offline-preserving error behavior
+
+**Documentation:**
+
+- [API Implementation](docs/task-05-api-implementation.md)
+- [API Test Report](docs/task-05-api-test-report.md)
+
+### ✅ Task 06 — Production Android Release
+
+- Search, status/category filtering, and sorting
+- Android notification support for accepted request synchronization
+- Android application label and package configuration
+- Local upload keystore and release signing configuration
+- Release APK and App Bundle generation
+
+**Documentation:**
+
+- [Production Release Checklist](docs/production-release-checklist.md)
+- [Final Testing Report](docs/final-testing-report.md)
+
+---
+
+## 🏗️ Architecture
+
+```text
+UI Screens
+    │
+    ▼
+Riverpod Providers
+    │
+    ├── RequestRepository ── Drift / SQLite
+    ├── SyncService ──────── ApiService / Dio
+    ├── Connectivity ──────── Network status
+    └── NotificationService ─ Android notifications
+```
+
+### State Management
+
+Riverpod owns request streams, connectivity-derived state, saved queues, pending synchronization, filters, sorting, search, refresh feedback, and theme state. UI widgets delegate mutations to repository and service layers.
+
+### Database Design
+
+QueueLess uses one Drift `QueueRequests` table as the source of truth for:
+
+- Request information
+- Synchronization status
+- Server token and version
+- Idempotency key
+- Timestamps and sync errors
+- Persisted saved/favorite state
+
+Database schema migrations preserve existing records while adding supported columns.
+
+### Offline-First Workflow
+
+1. A request is written to SQLite first.
+2. A stable idempotency key is retained for retries.
+3. The request remains accessible without network access.
+4. Synchronization runs automatically or manually when connectivity is available.
+5. An official token is displayed only after a valid accepted server response.
+
+---
+
+## 🔌 REST API
+
+The existing API contract uses a build-time base URL:
+
+```powershell
+flutter run --dart-define=QUEUELESS_API_URL=https://your-api.example
+```
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/health` | Check backend reachability |
+| `POST` | `/queue-requests` | Submit a locally stored request |
+
+No live production backend or fake API endpoint is included. Synchronization remains disabled until a real compatible backend is configured.
+
+For API implementation details, see [Task 05 Documentation](docs/task-05-api-implementation.md).
+
+---
+
+## 🛠️ Technology Stack
 
 - Flutter and Dart
-- Riverpod state management
-- Drift/SQLite local database
-- Shared Preferences
-- Connectivity Plus
+- Riverpod
+- Drift / SQLite
 - Dio
+- Connectivity Plus
+- Shared Preferences
+- Flutter Local Notifications
 - Material 3
+- Android Gradle / Kotlin
 
-## Project structure
+---
+
+## 📂 Project Structure
 
 ```text
 lib/
@@ -60,50 +207,90 @@ lib/
 ├── services/
 ├── onboarding_screen.dart
 └── main.dart
+
+test/
+├── api_service_test.dart
+├── database_repository_test.dart
+├── sync_service_test.dart
+└── widget_test.dart
+
+docs/
+├── task-02-acceptance-report.md
+├── task-02-offline-demo-script.md
+├── task-state-offline-implementation.md
+├── task-state-offline-test-report.md
+├── task-05-api-implementation.md
+├── task-05-api-test-report.md
+├── production-release-checklist.md
+└── final-testing-report.md
 ```
 
-## Installation
+---
+
+## 🚀 Installation
+
+### Requirements
+
+- Flutter SDK
+- Dart SDK
+- Android Studio or VS Code
+- Android SDK
+- Optional: Android emulator or physical device
+
+### Run Locally
 
 ```powershell
+cd C:\Projects\queueless
 flutter pub get
 flutter run
 ```
 
-A configured backend can be supplied at build/run time:
+### Run with an API
 
 ```powershell
 flutter run --dart-define=QUEUELESS_API_URL=https://your-api.example
 ```
 
-Without the API define, local offline request creation remains fully usable, and synchronization is disabled until a backend URL is configured.
+Without `QUEUELESS_API_URL`, QueueLess remains fully usable for local offline request creation and cached reading.
 
-## Tests
+---
+
+## 🧪 Testing
 
 ```powershell
+flutter pub get
+dart format lib test
 flutter analyze
 flutter test
 ```
 
-## Backend contract
+The test suite covers database persistence, saved queues, provider state, request creation, offline reading, synchronization retries, REST success/error responses, JSON serialization, connectivity loss, and timeout handling.
 
-The app uses these documented endpoints:
+Full verification details are available in [Final Testing Report](docs/final-testing-report.md).
 
-- `GET /health` — checks service availability
-- `POST /queue-requests` — submits a locally saved request using an idempotency key
+---
 
-An official queue token is shown only after an accepted response containing a non-empty token. HTTP 409 responses are retained as conflicts. No backend implementation or live service is included.
+## 📦 Android Release Build
 
-## Offline verification
+The release configuration uses a local production keystore and `android/key.properties`. Signing secrets are excluded from Git.
 
-1. Enable airplane mode or disable network access.
-2. Create a request with a category, location, and customer name.
-3. Open Request Details and verify no official token is shown.
-4. Return to My Queues and open the Saved section.
-5. Relaunch the app and verify that the request remains available locally.
+```powershell
+flutter build apk --release
+flutter build appbundle --release
+```
 
-## Screenshots
+### Release Artifacts
 
-Place actual application screenshots in `screenshots/` using these names:
+- APK: `build/app/outputs/flutter-apk/app-release.apk`
+- App Bundle: `build/app/outputs/bundle/release/app-release.aab`
+
+No Android device or emulator was available for final installation testing. Installation commands are included in [Production Release Checklist](docs/production-release-checklist.md).
+
+---
+
+## 📸 Screenshots
+
+Actual application screenshots should be placed in `screenshots/`:
 
 ```text
 screenshots/
@@ -115,94 +302,40 @@ screenshots/
 └── 06_responsive_layout.png
 ```
 
-Screenshots should be captured from the running app rather than generated as mockups.
+No screenshots or mockups should be added unless captured from the running application.
 
-## Task 02 documentation
+---
 
-- [Acceptance report](docs/task-02-acceptance-report.md)
-- [Offline demo script](docs/task-02-offline-demo-script.md)
+## 🔐 Authentication and Notifications
 
-## State management architecture
+### Authentication
 
-QueueLess uses Riverpod for application state. Providers watch Drift database streams, connectivity changes, synchronization status, selected queue filters, saved queues, and persisted theme preferences. Business operations remain in `RequestRepository` and `SyncService` rather than UI widgets.
+No supported login, registration, logout, or session backend exists in the project. QueueLess does not fabricate authentication functionality.
 
-## Database architecture
+### Notifications
 
-Drift/SQLite stores queue requests locally in `QueueRequests`. The existing table is also used for persisted saved/favorite state through the `isSaved` column. Database schema migrations preserve existing records while adding the new column.
+Android local notifications are available for accepted synchronization events. Notification permission is requested during app startup on supported Android versions.
 
-## Offline-first workflow
+---
 
-- Requests are written locally before synchronization.
-- Local data remains readable when disconnected.
-- Each request retains an idempotency key for repeat-safe retries.
-- Pending, failed, syncing, conflict, and synced states are stored locally.
-- Connectivity changes can trigger synchronization after network restoration.
-- An official queue token is only displayed after a valid accepted server response.
+## ⚠️ Known Limitations
 
-## Additional documentation
+- A live backend is required for server confirmation and official queue tokens.
+- Server-side request pagination is not implemented because no retrieval endpoint or pagination contract is documented.
+- Authentication is unavailable without a supported backend contract.
+- Manual airplane-mode and physical-device installation verification remain device-dependent.
 
-- [State and offline implementation](docs/task-state-offline-implementation.md)
-- [State and offline test report](docs/task-state-offline-test-report.md)
+---
 
-## Test commands
+## 👨‍💻 Author
 
-```powershell
-flutter pub get
-dart format lib test
-flutter analyze
-flutter test
-```
+**QueueLess — RabTech Academy Internship**
 
-## REST API integration
+- GitHub: [mansoorpattan2-wq](https://github.com/mansoorpattan2-wq)
+- Repository: [github.com/mansoorpattan2-wq/queueless](https://github.com/mansoorpattan2-wq/queueless)
 
-QueueLess uses the existing Dio `ApiService` for:
+---
 
-- `GET /health` reachability checks.
-- `POST /queue-requests` request submission.
-- Centralized `getJson`, `postJson`, and `putJson` operations.
-- JSON models, timeout handling, status-code mapping, and `ApiException` messages.
-
-The API base URL is configured with `--dart-define=QUEUELESS_API_URL=https://your-api.example`. No production endpoint or fake data is included.
-
-The existing local Drift database remains the source of request cache and saved queue state. Failed synchronization preserves local records.
-
-## Refresh and pagination
-
-My Queues supports pull-to-refresh through `RefreshIndicator`, which triggers the existing synchronization service and preserves cached data.
-
-No server request-list or pagination endpoint is documented, so real infinite-scroll pagination is not simulated.
-
-## Task 05 documentation
-
-- [API implementation](docs/task-05-api-implementation.md)
-- [API test report](docs/task-05-api-test-report.md)
-
-## Production features
-
-- Search, status/category filtering, and sorting for cached queue requests.
-- Android local notifications after valid server confirmation.
-- Release APK and App Bundle signing prepared using local key properties.
-- Offline-first behavior remains preserved for all request operations.
-
-## Android release build
-
-```powershell
-flutter build apk --release
-flutter build appbundle --release
-```
-
-Release artifacts:
-
-- `build/app/outputs/flutter-apk/app-release.apk`
-- `build/app/outputs/bundle/release/app-release.aab`
-
-Release signing uses `android/key.properties` and `android/upload-keystore.jks`. Keep both files outside source control.
-
-## Task 06 documentation
-
-- [Production release checklist](docs/production-release-checklist.md)
-- [Final testing report](docs/final-testing-report.md)
-
-## Author / contributor
-
-Submitted for RabTech Academy Internship Task 03.
+<p align="center">
+  Built with Flutter · Designed for offline-first queue management
+</p>
