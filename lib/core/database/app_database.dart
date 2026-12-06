@@ -21,6 +21,7 @@ class QueueRequests extends Table {
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
   DateTimeColumn get lastSyncedAt => dateTime().nullable()();
+  BoolColumn get isSaved => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -32,13 +33,16 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
     onUpgrade: (m, from, to) async {
       if (from < 1) await m.createAll();
+      if (from == 1) {
+        await m.addColumn(queueRequests, queueRequests.isSaved);
+      }
     },
   );
 
@@ -63,6 +67,18 @@ class AppDatabase extends _$AppDatabase {
               (t) => t.syncStatus.isIn(['local_only', 'pending', 'failed']),
             )
             ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+          .get();
+
+  Stream<List<QueueRequest>> watchSavedRequests() =>
+      (select(queueRequests)
+            ..where((table) => table.isSaved.equals(true))
+            ..orderBy([(table) => OrderingTerm.desc(table.updatedAt)]))
+          .watch();
+
+  Future<List<QueueRequest>> getSavedRequests() =>
+      (select(queueRequests)
+            ..where((table) => table.isSaved.equals(true))
+            ..orderBy([(table) => OrderingTerm.desc(table.updatedAt)]))
           .get();
 }
 

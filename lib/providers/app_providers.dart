@@ -35,9 +35,41 @@ final syncBusyProvider = NotifierProvider<SyncBusyNotifier, bool>(
   SyncBusyNotifier.new,
 );
 
+final savedRequestsProvider = StreamProvider<List<QueueRequest>>(
+  (ref) => ref.watch(requestRepositoryProvider).watchSaved(),
+);
+
+final pendingRequestsProvider = FutureProvider<List<QueueRequest>>(
+  (ref) => ref.watch(requestRepositoryProvider).getPending(),
+);
+
+final isOnlineProvider = Provider<AsyncValue<bool>>((ref) {
+  final connectivity = ref.watch(connectivityProvider);
+  return connectivity.when(
+    data: (results) => AsyncValue.data(
+      results.any((result) => result != ConnectivityResult.none),
+    ),
+    loading: () => const AsyncValue.loading(),
+    error: (error, stack) => AsyncValue.error(error, stack),
+  );
+});
+
+enum QueueFilter { active, previous, saved }
+
+final queueFilterProvider = NotifierProvider<QueueFilterNotifier, QueueFilter>(
+  QueueFilterNotifier.new,
+);
+
 class SyncBusyNotifier extends Notifier<bool> {
   @override
   bool build() => false;
 
   void setBusy(bool value) => state = value;
+}
+
+class QueueFilterNotifier extends Notifier<QueueFilter> {
+  @override
+  QueueFilter build() => QueueFilter.active;
+
+  void select(QueueFilter value) => state = value;
 }

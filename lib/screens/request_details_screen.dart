@@ -69,22 +69,34 @@ class RequestDetailsScreen extends ConsumerWidget {
                               ),
                             ),
                             AppStatusBadge(status: r.syncStatus),
+                            IconButton(
+                              tooltip: r.isSaved
+                                  ? 'Remove from saved'
+                                  : 'Save queue',
+                              onPressed: () => ref
+                                  .read(requestRepositoryProvider)
+                                  .toggleSaved(r.id),
+                              icon: Icon(
+                                r.isSaved
+                                    ? Icons.bookmark_rounded
+                                    : Icons.bookmark_outline_rounded,
+                              ),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 22),
                         Text(
                           'Official queue token',
                           style: TextStyle(
-                            color:
-                                Theme.of(context).colorScheme.onSurfaceVariant,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
                           ),
                         ),
                         const SizedBox(height: 7),
                         Text(
                           synced ? r.serverToken! : 'Not confirmed yet',
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineSmall
+                          style: Theme.of(context).textTheme.headlineSmall
                               ?.copyWith(
                                 fontWeight: FontWeight.w900,
                                 color: synced
@@ -99,11 +111,11 @@ class RequestDetailsScreen extends ConsumerWidget {
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
                               color: AppTheme.warning.withValues(alpha: 0.10),
-                              borderRadius:
-                                  BorderRadius.circular(AppTheme.radiusMedium),
+                              borderRadius: BorderRadius.circular(
+                                AppTheme.radiusMedium,
+                              ),
                               border: Border.all(
-                                color:
-                                    AppTheme.warning.withValues(alpha: 0.24),
+                                color: AppTheme.warning.withValues(alpha: 0.24),
                               ),
                             ),
                             child: const Text(
@@ -118,12 +130,24 @@ class RequestDetailsScreen extends ConsumerWidget {
                   const SizedBox(height: 18),
                   AppSectionHeader(title: 'Request information'),
                   const SizedBox(height: 12),
-                  _row(context, 'Service category', r.serviceCategory,
-                      Icons.category_outlined),
-                  _row(context, 'Location', r.location,
-                      Icons.location_on_outlined),
-                  _row(context, 'Customer name', r.customerName,
-                      Icons.person_outline_rounded),
+                  _row(
+                    context,
+                    'Service category',
+                    r.serviceCategory,
+                    Icons.category_outlined,
+                  ),
+                  _row(
+                    context,
+                    'Location',
+                    r.location,
+                    Icons.location_on_outlined,
+                  ),
+                  _row(
+                    context,
+                    'Customer name',
+                    r.customerName,
+                    Icons.person_outline_rounded,
+                  ),
                   if (r.notes?.isNotEmpty == true)
                     _row(context, 'Notes', r.notes!, Icons.notes_rounded),
                   _row(
@@ -137,17 +161,17 @@ class RequestDetailsScreen extends ConsumerWidget {
                     'Last synchronized',
                     r.lastSyncedAt == null
                         ? 'Not synced yet'
-                        : DateFormat.yMMMd()
-                            .add_jm()
-                            .format(r.lastSyncedAt!),
+                        : DateFormat.yMMMd().add_jm().format(r.lastSyncedAt!),
                     Icons.sync_rounded,
                   ),
                   if (r.lastError != null) ...[
                     const SizedBox(height: 4),
                     Card(
                       child: ListTile(
-                        leading: const Icon(Icons.error_outline_rounded,
-                            color: Colors.red),
+                        leading: const Icon(
+                          Icons.error_outline_rounded,
+                          color: Colors.red,
+                        ),
                         title: const Text('Sync issue'),
                         subtitle: Text(r.lastError!),
                       ),
@@ -164,9 +188,13 @@ class RequestDetailsScreen extends ConsumerWidget {
                           : () async {
                               ref.read(syncBusyProvider.notifier).setBusy(true);
                               try {
-                                await ref.read(syncServiceProvider).syncOne(r.id);
+                                await ref
+                                    .read(syncServiceProvider)
+                                    .syncOne(r.id);
                               } finally {
-                                ref.read(syncBusyProvider.notifier).setBusy(false);
+                                ref
+                                    .read(syncBusyProvider.notifier)
+                                    .setBusy(false);
                               }
                             },
                     ),
@@ -190,13 +218,13 @@ class RequestDetailsScreen extends ConsumerWidget {
   }
 
   String _status(String status) => switch (status) {
-        'local_only' => 'Saved on this device',
-        'pending' => 'Pending sync',
-        'syncing' => 'Syncing',
-        'failed' => 'Sync failed',
-        'conflict' => 'Needs attention',
-        _ => status,
-      };
+    'local_only' => 'Saved on this device',
+    'pending' => 'Pending sync',
+    'syncing' => 'Syncing',
+    'failed' => 'Sync failed',
+    'conflict' => 'Needs attention',
+    _ => status,
+  };
 
   Widget _row(BuildContext context, String label, String value, IconData icon) {
     final colors = Theme.of(context).colorScheme;

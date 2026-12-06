@@ -122,6 +122,37 @@ Screenshots should be captured from the running app rather than generated as moc
 - [Acceptance report](docs/task-02-acceptance-report.md)
 - [Offline demo script](docs/task-02-offline-demo-script.md)
 
+## State management architecture
+
+QueueLess uses Riverpod for application state. Providers watch Drift database streams, connectivity changes, synchronization status, selected queue filters, saved queues, and persisted theme preferences. Business operations remain in `RequestRepository` and `SyncService` rather than UI widgets.
+
+## Database architecture
+
+Drift/SQLite stores queue requests locally in `QueueRequests`. The existing table is also used for persisted saved/favorite state through the `isSaved` column. Database schema migrations preserve existing records while adding the new column.
+
+## Offline-first workflow
+
+- Requests are written locally before synchronization.
+- Local data remains readable when disconnected.
+- Each request retains an idempotency key for repeat-safe retries.
+- Pending, failed, syncing, conflict, and synced states are stored locally.
+- Connectivity changes can trigger synchronization after network restoration.
+- An official queue token is only displayed after a valid accepted server response.
+
+## Additional documentation
+
+- [State and offline implementation](docs/task-state-offline-implementation.md)
+- [State and offline test report](docs/task-state-offline-test-report.md)
+
+## Test commands
+
+```powershell
+flutter pub get
+dart format lib test
+flutter analyze
+flutter test
+```
+
 ## Author / contributor
 
 Submitted for RabTech Academy Internship Task 03.

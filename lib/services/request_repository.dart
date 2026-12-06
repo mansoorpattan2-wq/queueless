@@ -12,6 +12,7 @@ class RequestRepository {
   Stream<QueueRequest?> watchById(String id) => database.watchRequest(id);
   Future<QueueRequest?> getById(String id) => database.getRequest(id);
   Future<List<QueueRequest>> getPending() => database.getPendingRequests();
+  Stream<List<QueueRequest>> watchSaved() => database.watchSavedRequests();
 
   Future<String> create({
     required String serviceCategory,
@@ -71,5 +72,23 @@ class RequestRepository {
         updatedAt: Value(DateTime.now()),
       ),
     );
+  }
+
+  Future<List<QueueRequest>> getSaved() => database.getSavedRequests();
+
+  Future<void> setSaved(String id, bool saved) async {
+    await (database.update(
+      database.queueRequests,
+    )..where((table) => table.id.equals(id))).write(
+      QueueRequestsCompanion(
+        isSaved: Value(saved),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  Future<void> toggleSaved(String id) async {
+    final request = await getById(id);
+    if (request != null) await setSaved(id, !request.isSaved);
   }
 }

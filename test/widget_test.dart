@@ -212,4 +212,13 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Save request'), findsOneWidget);
   });
+
+  test('queue filter provider updates saved state selection', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    expect(container.read(queueFilterProvider), QueueFilter.active);
+    container.read(queueFilterProvider.notifier).select(QueueFilter.saved);
+    expect(container.read(queueFilterProvider), QueueFilter.saved);
+  });
 }

@@ -12,8 +12,7 @@ Future<void> main() async {
 
   final prefs = await SharedPreferences.getInstance();
   final savedTheme = prefs.getString('app_theme_mode');
-  final hasSeenOnboarding =
-      prefs.getBool('has_seen_onboarding') ?? false;
+  final hasSeenOnboarding = prefs.getBool('has_seen_onboarding') ?? false;
 
   final initialTheme = ThemeMode.values.firstWhere(
     (mode) => mode.name == savedTheme,
@@ -27,18 +26,13 @@ Future<void> main() async {
           () => ThemeModeNotifier(initialMode: initialTheme),
         ),
       ],
-      child: QueueLessApp(
-        showOnboarding: !hasSeenOnboarding,
-      ),
+      child: QueueLessApp(showOnboarding: !hasSeenOnboarding),
     ),
   );
 }
 
 class QueueLessApp extends ConsumerWidget {
-  const QueueLessApp({
-    super.key,
-    this.showOnboarding = false,
-  });
+  const QueueLessApp({super.key, this.showOnboarding = false});
 
   final bool showOnboarding;
 
@@ -53,14 +47,7 @@ class QueueLessApp extends ConsumerWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
-      home: showOnboarding
-          ? const OnboardingScreen()
-          : const MyQueuesScreen(),
+      home: showOnboarding ? const OnboardingScreen() : const MyQueuesScreen(),
     );
   }
 }
-
-
-
-
-

@@ -48,13 +48,13 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         pageBuilder: (_, animation, secondaryAnimation) =>
             const MyQueuesScreen(),
         transitionsBuilder: (_, animation, secondaryAnimation, child) {
-          final offset = Tween<Offset>(
-            begin: const Offset(0.025, 0),
-            end: Offset.zero,
-          ).animate(CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-          ));
+          final offset =
+              Tween<Offset>(
+                begin: const Offset(0.025, 0),
+                end: Offset.zero,
+              ).animate(
+                CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+              );
           return FadeTransition(
             opacity: animation,
             child: SlideTransition(position: offset, child: child),
@@ -79,9 +79,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 maxWidth: 620,
                 child: Center(
                   child: SingleChildScrollView(
-                    padding: EdgeInsets.symmetric(
-                      vertical: compact ? 12 : 28,
-                    ),
+                    padding: EdgeInsets.symmetric(vertical: compact ? 12 : 28),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -97,12 +95,12 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ),
-                            borderRadius:
-                                BorderRadius.circular(AppTheme.radiusLarge),
+                            borderRadius: BorderRadius.circular(
+                              AppTheme.radiusLarge,
+                            ),
                             boxShadow: [
                               BoxShadow(
-                                color:
-                                    colors.primary.withValues(alpha: 0.22),
+                                color: colors.primary.withValues(alpha: 0.22),
                                 blurRadius: 28,
                                 offset: const Offset(0, 12),
                               ),
@@ -118,20 +116,18 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                         Text(
                           'Welcome to QueueLess',
                           textAlign: TextAlign.center,
-                          style:
-                              Theme.of(context).textTheme.headlineMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
+                          style: Theme.of(context).textTheme.headlineMedium
+                              ?.copyWith(fontWeight: FontWeight.w800),
                         ),
                         const SizedBox(height: 12),
                         Text(
                           'Save time, manage your requests, and track every queue — even when you are offline.',
                           textAlign: TextAlign.center,
-                          style:
-                              Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            color: colors.onSurfaceVariant,
-                            height: 1.5,
-                          ),
+                          style: Theme.of(context).textTheme.bodyLarge
+                              ?.copyWith(
+                                color: colors.onSurfaceVariant,
+                                height: 1.5,
+                              ),
                         ),
                         const SizedBox(height: 26),
                         AppCard(
@@ -140,22 +136,19 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                               _FeatureRow(
                                 icon: Icons.queue_rounded,
                                 title: 'Manage your queues',
-                                description:
-                                    'Create and track all of your requests in one place.',
+                                description: 'Create and track all of your requests in one place.',
                               ),
                               SizedBox(height: 18),
                               _FeatureRow(
                                 icon: Icons.wifi_off_rounded,
                                 title: 'Works offline',
-                                description:
-                                    'Requests remain safely stored on this device.',
+                                description: 'Requests remain safely stored on this device.',
                               ),
                               SizedBox(height: 18),
                               _FeatureRow(
                                 icon: Icons.sync_rounded,
                                 title: 'Sync with confidence',
-                                description:
-                                    'Retry failed synchronization when connectivity returns.',
+                                description: 'Retry failed synchronization when connectivity returns.',
                               ),
                             ],
                           ),
@@ -221,10 +214,7 @@ class _FeatureRow extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 description,
-                style: TextStyle(
-                  color: colors.onSurfaceVariant,
-                  height: 1.35,
-                ),
+                style: TextStyle(color: colors.onSurfaceVariant, height: 1.35),
               ),
             ],
           ),

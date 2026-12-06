@@ -30,10 +30,7 @@ class AppButton extends StatelessWidget {
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  if (icon != null) ...[
-                    Icon(icon),
-                    const SizedBox(width: 8),
-                  ],
+                  if (icon != null) ...[Icon(icon), const SizedBox(width: 8)],
                   Flexible(child: Text(label, textAlign: TextAlign.center)),
                 ],
               ),
@@ -56,7 +53,9 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final card = Card(child: Padding(padding: padding, child: child));
+    final card = Card(
+      child: Padding(padding: padding, child: child),
+    );
     if (onTap == null) return card;
     return InkWell(
       onTap: onTap,
@@ -67,21 +66,14 @@ class AppCard extends StatelessWidget {
 }
 
 class AppHeader extends StatelessWidget {
-  const AppHeader({
-    super.key,
-    required this.title,
-    this.subtitle,
-    this.action,
-  });
+  const AppHeader({super.key, required this.title, this.subtitle});
 
   final String title;
   final String? subtitle;
-  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
     final subtitleWidget = subtitle;
-    final actionWidget = action;
     return Row(
       children: [
         Expanded(
@@ -102,7 +94,6 @@ class AppHeader extends StatelessWidget {
             ],
           ),
         ),
-        if (actionWidget != null) actionWidget,
       ],
     );
   }
@@ -136,11 +127,7 @@ class AppTextField extends StatelessWidget {
 }
 
 class AppSectionHeader extends StatelessWidget {
-  const AppSectionHeader({
-    super.key,
-    required this.title,
-    this.trailing,
-  });
+  const AppSectionHeader({super.key, required this.title, this.trailing});
 
   final String title;
   final Widget? trailing;
@@ -153,12 +140,11 @@ class AppSectionHeader extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w800),
           ),
         ),
-        if (trailingWidget != null) trailingWidget,
+        if (trailingWidget != null) ...[trailingWidget],
       ],
     );
   }
@@ -177,13 +163,13 @@ class AppStatusBadge extends StatelessWidget {
     final color = isSynced
         ? const Color(0xFF16834A)
         : isFailed
-            ? Colors.red.shade700
-            : Colors.orange.shade800;
+        ? Colors.red.shade700
+        : Colors.orange.shade800;
     final background = isSynced
         ? const Color(0xFFE8F7EF)
         : isFailed
-            ? const Color(0xFFFFECEC)
-            : const Color(0xFFFFF3DD);
+        ? const Color(0xFFFFECEC)
+        : const Color(0xFFFFF3DD);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),

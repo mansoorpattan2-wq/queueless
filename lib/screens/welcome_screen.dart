@@ -15,9 +15,7 @@ class OnboardingScreen extends StatelessWidget {
     if (!context.mounted) return;
 
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (_) => const MyQueuesScreen(),
-      ),
+      MaterialPageRoute(builder: (_) => const MyQueuesScreen()),
     );
   }
 
@@ -52,19 +50,16 @@ class OnboardingScreen extends StatelessWidget {
                   Text(
                     'Welcome to QueueLess',
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                    style: Theme.of(context).textTheme.headlineMedium
+                        ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
                   Text(
                     'Your time matters. Manage requests, track your queue, '
-                    'and stay updated — all in one place.',
+                    'and stay updated - all in one place.',
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: colors.onSurfaceVariant,
-                          height: 1.5,
-                        ),
+                    style: Theme.of(context).textTheme.bodyLarge
+                        ?.copyWith(color: colors.onSurfaceVariant, height: 1.5),
                   ),
                   const SizedBox(height: 32),
                   const AppCard(

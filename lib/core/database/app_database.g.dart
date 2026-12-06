@@ -150,6 +150,21 @@ class $QueueRequestsTable extends QueueRequests
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _isSavedMeta = const VerificationMeta(
+    'isSaved',
+  );
+  @override
+  late final GeneratedColumn<bool> isSaved = GeneratedColumn<bool>(
+    'is_saved',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_saved" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -165,6 +180,7 @@ class $QueueRequestsTable extends QueueRequests
     createdAt,
     updatedAt,
     lastSyncedAt,
+    isSaved,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -285,6 +301,12 @@ class $QueueRequestsTable extends QueueRequests
         ),
       );
     }
+    if (data.containsKey('is_saved')) {
+      context.handle(
+        _isSavedMeta,
+        isSaved.isAcceptableOrUnknown(data['is_saved']!, _isSavedMeta),
+      );
+    }
     return context;
   }
 
@@ -346,6 +368,10 @@ class $QueueRequestsTable extends QueueRequests
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_synced_at'],
       ),
+      isSaved: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_saved'],
+      )!,
     );
   }
 
@@ -369,6 +395,7 @@ class QueueRequest extends DataClass implements Insertable<QueueRequest> {
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? lastSyncedAt;
+  final bool isSaved;
   const QueueRequest({
     required this.id,
     required this.serviceCategory,
@@ -383,6 +410,7 @@ class QueueRequest extends DataClass implements Insertable<QueueRequest> {
     required this.createdAt,
     required this.updatedAt,
     this.lastSyncedAt,
+    required this.isSaved,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -410,6 +438,7 @@ class QueueRequest extends DataClass implements Insertable<QueueRequest> {
     if (!nullToAbsent || lastSyncedAt != null) {
       map['last_synced_at'] = Variable<DateTime>(lastSyncedAt);
     }
+    map['is_saved'] = Variable<bool>(isSaved);
     return map;
   }
 
@@ -438,6 +467,7 @@ class QueueRequest extends DataClass implements Insertable<QueueRequest> {
       lastSyncedAt: lastSyncedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(lastSyncedAt),
+      isSaved: Value(isSaved),
     );
   }
 
@@ -460,6 +490,7 @@ class QueueRequest extends DataClass implements Insertable<QueueRequest> {
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       lastSyncedAt: serializer.fromJson<DateTime?>(json['lastSyncedAt']),
+      isSaved: serializer.fromJson<bool>(json['isSaved']),
     );
   }
   @override
@@ -479,6 +510,7 @@ class QueueRequest extends DataClass implements Insertable<QueueRequest> {
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'lastSyncedAt': serializer.toJson<DateTime?>(lastSyncedAt),
+      'isSaved': serializer.toJson<bool>(isSaved),
     };
   }
 
@@ -496,6 +528,7 @@ class QueueRequest extends DataClass implements Insertable<QueueRequest> {
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> lastSyncedAt = const Value.absent(),
+    bool? isSaved,
   }) => QueueRequest(
     id: id ?? this.id,
     serviceCategory: serviceCategory ?? this.serviceCategory,
@@ -512,6 +545,7 @@ class QueueRequest extends DataClass implements Insertable<QueueRequest> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     lastSyncedAt: lastSyncedAt.present ? lastSyncedAt.value : this.lastSyncedAt,
+    isSaved: isSaved ?? this.isSaved,
   );
   QueueRequest copyWithCompanion(QueueRequestsCompanion data) {
     return QueueRequest(
@@ -542,6 +576,7 @@ class QueueRequest extends DataClass implements Insertable<QueueRequest> {
       lastSyncedAt: data.lastSyncedAt.present
           ? data.lastSyncedAt.value
           : this.lastSyncedAt,
+      isSaved: data.isSaved.present ? data.isSaved.value : this.isSaved,
     );
   }
 
@@ -560,7 +595,8 @@ class QueueRequest extends DataClass implements Insertable<QueueRequest> {
           ..write('lastError: $lastError, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('lastSyncedAt: $lastSyncedAt')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('isSaved: $isSaved')
           ..write(')'))
         .toString();
   }
@@ -580,6 +616,7 @@ class QueueRequest extends DataClass implements Insertable<QueueRequest> {
     createdAt,
     updatedAt,
     lastSyncedAt,
+    isSaved,
   );
   @override
   bool operator ==(Object other) =>
@@ -597,7 +634,8 @@ class QueueRequest extends DataClass implements Insertable<QueueRequest> {
           other.lastError == this.lastError &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
-          other.lastSyncedAt == this.lastSyncedAt);
+          other.lastSyncedAt == this.lastSyncedAt &&
+          other.isSaved == this.isSaved);
 }
 
 class QueueRequestsCompanion extends UpdateCompanion<QueueRequest> {
@@ -614,6 +652,7 @@ class QueueRequestsCompanion extends UpdateCompanion<QueueRequest> {
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> lastSyncedAt;
+  final Value<bool> isSaved;
   final Value<int> rowid;
   const QueueRequestsCompanion({
     this.id = const Value.absent(),
@@ -629,6 +668,7 @@ class QueueRequestsCompanion extends UpdateCompanion<QueueRequest> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.lastSyncedAt = const Value.absent(),
+    this.isSaved = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   QueueRequestsCompanion.insert({
@@ -645,6 +685,7 @@ class QueueRequestsCompanion extends UpdateCompanion<QueueRequest> {
     required DateTime createdAt,
     required DateTime updatedAt,
     this.lastSyncedAt = const Value.absent(),
+    this.isSaved = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        serviceCategory = Value(serviceCategory),
@@ -667,6 +708,7 @@ class QueueRequestsCompanion extends UpdateCompanion<QueueRequest> {
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? lastSyncedAt,
+    Expression<bool>? isSaved,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -683,6 +725,7 @@ class QueueRequestsCompanion extends UpdateCompanion<QueueRequest> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt,
+      if (isSaved != null) 'is_saved': isSaved,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -701,6 +744,7 @@ class QueueRequestsCompanion extends UpdateCompanion<QueueRequest> {
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? lastSyncedAt,
+    Value<bool>? isSaved,
     Value<int>? rowid,
   }) {
     return QueueRequestsCompanion(
@@ -717,6 +761,7 @@ class QueueRequestsCompanion extends UpdateCompanion<QueueRequest> {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      isSaved: isSaved ?? this.isSaved,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -763,6 +808,9 @@ class QueueRequestsCompanion extends UpdateCompanion<QueueRequest> {
     if (lastSyncedAt.present) {
       map['last_synced_at'] = Variable<DateTime>(lastSyncedAt.value);
     }
+    if (isSaved.present) {
+      map['is_saved'] = Variable<bool>(isSaved.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -785,6 +833,7 @@ class QueueRequestsCompanion extends UpdateCompanion<QueueRequest> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('isSaved: $isSaved, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -817,6 +866,7 @@ typedef $$QueueRequestsTableCreateCompanionBuilder =
       required DateTime createdAt,
       required DateTime updatedAt,
       Value<DateTime?> lastSyncedAt,
+      Value<bool> isSaved,
       Value<int> rowid,
     });
 typedef $$QueueRequestsTableUpdateCompanionBuilder =
@@ -834,6 +884,7 @@ typedef $$QueueRequestsTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> lastSyncedAt,
+      Value<bool> isSaved,
       Value<int> rowid,
     });
 
@@ -908,6 +959,11 @@ class $$QueueRequestsTableFilterComposer
 
   ColumnFilters<DateTime> get lastSyncedAt => $composableBuilder(
     column: $table.lastSyncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isSaved => $composableBuilder(
+    column: $table.isSaved,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -985,6 +1041,11 @@ class $$QueueRequestsTableOrderingComposer
     column: $table.lastSyncedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get isSaved => $composableBuilder(
+    column: $table.isSaved,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$QueueRequestsTableAnnotationComposer
@@ -1048,6 +1109,9 @@ class $$QueueRequestsTableAnnotationComposer
     column: $table.lastSyncedAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get isSaved =>
+      $composableBuilder(column: $table.isSaved, builder: (column) => column);
 }
 
 class $$QueueRequestsTableTableManager
@@ -1094,6 +1158,7 @@ class $$QueueRequestsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<bool> isSaved = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => QueueRequestsCompanion(
                 id: id,
@@ -1109,6 +1174,7 @@ class $$QueueRequestsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 lastSyncedAt: lastSyncedAt,
+                isSaved: isSaved,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -1126,6 +1192,7 @@ class $$QueueRequestsTableTableManager
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<bool> isSaved = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => QueueRequestsCompanion.insert(
                 id: id,
@@ -1141,6 +1208,7 @@ class $$QueueRequestsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 lastSyncedAt: lastSyncedAt,
+                isSaved: isSaved,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

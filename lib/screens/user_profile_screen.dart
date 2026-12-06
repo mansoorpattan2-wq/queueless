@@ -51,11 +51,8 @@ class UserProfileScreen extends ConsumerWidget {
                               children: [
                                 Text(
                                   'QueueLess User',
-                                  style:
-                                      Theme.of(context).textTheme.titleLarge
-                                          ?.copyWith(
-                                    fontWeight: FontWeight.w900,
-                                  ),
+                                  style: Theme.of(context).textTheme.titleLarge
+                                      ?.copyWith(fontWeight: FontWeight.w900),
                                 ),
                                 const SizedBox(height: 5),
                                 Text(
@@ -101,7 +98,9 @@ class UserProfileScreen extends ConsumerWidget {
                           ),
                           value: isDark,
                           onChanged: (value) {
-                            ref.read(themeModeProvider.notifier).setTheme(
+                            ref
+                                .read(themeModeProvider.notifier)
+                                .setTheme(
                                   value ? ThemeMode.dark : ThemeMode.light,
                                 );
                           },
@@ -145,8 +144,9 @@ class UserProfileScreen extends ConsumerWidget {
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: colors.primaryContainer.withValues(alpha: 0.55),
-                        borderRadius:
-                            BorderRadius.circular(AppTheme.radiusMedium),
+                        borderRadius: BorderRadius.circular(
+                          AppTheme.radiusMedium,
+                        ),
                       ),
                       child: Text(
                         'Your time matters. Your queue does not.',

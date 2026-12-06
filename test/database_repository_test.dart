@@ -97,4 +97,22 @@ void main() {
     expect(request.serverVersion, 2);
     expect(request.lastSyncedAt, isNotNull);
   });
+
+  test('persists saved queue state with the local database', () async {
+    database = AppDatabase.forTesting(NativeDatabase.memory());
+    repository = RequestRepository(database!);
+    final id = await repository!.create(
+      serviceCategory: 'Pharmacy',
+      location: 'Central Pharmacy',
+      customerName: 'Nia',
+    );
+
+    await repository!.toggleSaved(id);
+    expect((await repository!.getById(id))!.isSaved, isTrue);
+    expect(await repository!.getSaved(), hasLength(1));
+
+    await repository!.toggleSaved(id);
+    expect((await repository!.getById(id))!.isSaved, isFalse);
+    expect(await repository!.getSaved(), isEmpty);
+  });
 }

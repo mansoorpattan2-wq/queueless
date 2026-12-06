@@ -22,8 +22,6 @@ class MyQueuesScreen extends ConsumerStatefulWidget {
 }
 
 class _MyQueuesScreenState extends ConsumerState<MyQueuesScreen> {
-  int selectedTab = 0;
-
   Future<void> _sync() async {
     final busy = ref.read(syncBusyProvider);
     if (busy) return;
@@ -134,9 +132,12 @@ class _MyQueuesScreenState extends ConsumerState<MyQueuesScreen> {
                         transitionDuration: const Duration(milliseconds: 320),
                         pageBuilder: (_, animation, secondaryAnimation) =>
                             const UserProfileScreen(),
-                        transitionsBuilder:
-                            (_, animation, secondaryAnimation, child) =>
-                                FadeTransition(opacity: animation, child: child),
+                        transitionsBuilder: (
+                          _,
+                          animation,
+                          secondaryAnimation,
+                          child,
+                        ) => FadeTransition(opacity: animation, child: child),
                       ),
                     ),
                     icon: const Icon(Icons.person_outline_rounded),
@@ -233,42 +234,49 @@ class _MyQueuesScreenState extends ConsumerState<MyQueuesScreen> {
     );
   }
 
-  List<QueueRequest> _filtered(List<QueueRequest> items) =>
-      switch (selectedTab) {
-        0 => items.where((r) => r.syncStatus == 'synced').toList(),
-        1 => items.where((r) => r.syncStatus == 'conflict').toList(),
-        _ =>
-          items
-              .where(
-                (r) => r.syncStatus != 'synced' && r.syncStatus != 'conflict',
-              )
-              .toList(),
-      };
+  List<QueueRequest> _filtered(List<QueueRequest> items) {
+    final filter = ref.watch(queueFilterProvider);
+    return switch (filter) {
+      QueueFilter.active =>
+        items.where((r) => r.syncStatus == 'synced').toList(),
+      QueueFilter.previous =>
+        items.where((r) => r.syncStatus == 'conflict').toList(),
+      QueueFilter.saved => items.where((r) => r.isSaved).toList(),
+    };
+  }
 
-  Widget _tab(String label, int index) => Expanded(
-    child: InkWell(
-      onTap: () => setState(() => selectedTab = index),
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: selectedTab == index ? AppTheme.navy : Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: selectedTab == index ? AppTheme.navy : AppTheme.border,
+  Widget _tab(String label, int index) {
+    final filter = switch (index) {
+      0 => QueueFilter.active,
+      1 => QueueFilter.previous,
+      _ => QueueFilter.saved,
+    };
+    final selected = ref.watch(queueFilterProvider) == filter;
+    return Expanded(
+      child: InkWell(
+        onTap: () => ref.read(queueFilterProvider.notifier).select(filter),
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(
+            color: selected ? AppTheme.navy : Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: selected ? AppTheme.navy : AppTheme.border,
+            ),
           ),
-        ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: selectedTab == index ? Colors.white : AppTheme.muted,
-            fontWeight: FontWeight.w600,
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: selected ? Colors.white : AppTheme.muted,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _requestCard(QueueRequest r) => InkWell(
     onTap: () => Navigator.push(
@@ -296,6 +304,18 @@ class _MyQueuesScreenState extends ConsumerState<MyQueuesScreen> {
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
+              IconButton(
+                tooltip: r.isSaved ? 'Remove from saved' : 'Save queue',
+                onPressed: () =>
+                    ref.read(requestRepositoryProvider).toggleSaved(r.id),
+                icon: Icon(
+                  r.isSaved
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_outline_rounded,
+                  color: r.isSaved ? AppTheme.royal : AppTheme.muted,
+                ),
+              ),
+              AppStatusBadge(status: r.syncStatus),
             ],
           ),
           const SizedBox(height: 12),
@@ -323,7 +343,6 @@ class _MyQueuesScreenState extends ConsumerState<MyQueuesScreen> {
                 label: const Text('Retry sync'),
               ),
             ),
-          AppStatusBadge(status: r.syncStatus),
         ],
       ),
     ),

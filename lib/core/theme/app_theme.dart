@@ -30,14 +30,12 @@ class AppTheme {
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
-      scaffoldBackgroundColor:
-          isDark ? const Color(0xFF0B1220) : background,
+      scaffoldBackgroundColor: isDark ? const Color(0xFF0B1220) : background,
     );
 
     return base.copyWith(
       appBarTheme: AppBarTheme(
-        backgroundColor:
-            isDark ? const Color(0xFF0B1220) : background,
+        backgroundColor: isDark ? const Color(0xFF0B1220) : background,
         foregroundColor: isDark ? Colors.white : navy,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -62,20 +60,24 @@ class AppTheme {
         fillColor: isDark ? const Color(0xFF172338) : Colors.white,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radiusMedium),
-          borderSide:
-              BorderSide(color: isDark ? const Color(0xFF293750) : border),
+          borderSide: BorderSide(
+            color: isDark ? const Color(0xFF293750) : border,
+          ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radiusMedium),
-          borderSide:
-              BorderSide(color: isDark ? const Color(0xFF293750) : border),
+          borderSide: BorderSide(
+            color: isDark ? const Color(0xFF293750) : border,
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radiusMedium),
           borderSide: const BorderSide(color: royal, width: 2),
         ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -83,10 +85,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radiusMedium),
           ),
-          textStyle: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-          ),
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
