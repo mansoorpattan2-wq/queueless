@@ -177,6 +177,32 @@ No server request-list or pagination endpoint is documented, so real infinite-sc
 - [API implementation](docs/task-05-api-implementation.md)
 - [API test report](docs/task-05-api-test-report.md)
 
+## Production features
+
+- Search, status/category filtering, and sorting for cached queue requests.
+- Android local notifications after valid server confirmation.
+- Release APK and App Bundle signing prepared using local key properties.
+- Offline-first behavior remains preserved for all request operations.
+
+## Android release build
+
+```powershell
+flutter build apk --release
+flutter build appbundle --release
+```
+
+Release artifacts:
+
+- `build/app/outputs/flutter-apk/app-release.apk`
+- `build/app/outputs/bundle/release/app-release.aab`
+
+Release signing uses `android/key.properties` and `android/upload-keystore.jks`. Keep both files outside source control.
+
+## Task 06 documentation
+
+- [Production release checklist](docs/production-release-checklist.md)
+- [Final testing report](docs/final-testing-report.md)
+
 ## Author / contributor
 
 Submitted for RabTech Academy Internship Task 03.

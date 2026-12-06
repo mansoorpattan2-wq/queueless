@@ -6,9 +6,14 @@ import 'screens/my_queues_screen.dart';
 import 'onboarding_screen.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
+import 'services/notification_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  final notificationService = NotificationService();
+  await notificationService.initialize();
+  await notificationService.requestPermission();
 
   final prefs = await SharedPreferences.getInstance();
   final savedTheme = prefs.getString('app_theme_mode');

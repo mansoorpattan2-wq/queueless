@@ -50,4 +50,7 @@ app.*.map.json
 # Local machine configuration and release binaries
 **/local.properties
 *.apk
+android/key.properties
+android/*.jks
+android/*.keystore
 

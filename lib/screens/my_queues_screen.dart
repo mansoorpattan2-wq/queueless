@@ -94,6 +94,13 @@ class _MyQueuesScreenState extends ConsumerState<MyQueuesScreen> {
         lastSynced = value;
       }
     }
+    final categories =
+        items
+            .map((request) => request.serviceCategory)
+            .where((category) => category.trim().isNotEmpty)
+            .toSet()
+            .toList()
+          ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
     return ResponsiveLayout(
       maxWidth: 1000,
       child: RefreshIndicator(
@@ -223,6 +230,89 @@ class _MyQueuesScreenState extends ConsumerState<MyQueuesScreen> {
               ),
             ),
             const SizedBox(height: 24),
+            TextField(
+              onChanged: (value) =>
+                  ref.read(requestSearchProvider.notifier).setQuery(value),
+              decoration: const InputDecoration(
+                labelText: 'Search requests',
+                prefixIcon: Icon(Icons.search_rounded),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                PopupMenuButton<String>(
+                  tooltip: 'Filter status',
+                  onSelected: (value) => ref
+                      .read(requestStatusFilterProvider.notifier)
+                      .select(value == 'all' ? null : value),
+                  itemBuilder: (_) => const [
+                    PopupMenuItem(value: 'all', child: Text('All statuses')),
+                    PopupMenuItem(value: 'synced', child: Text('Synced')),
+                    PopupMenuItem(value: 'pending', child: Text('Pending')),
+                    PopupMenuItem(value: 'failed', child: Text('Failed')),
+                    PopupMenuItem(
+                      value: 'conflict',
+                      child: Text('Needs attention'),
+                    ),
+                  ],
+                  child: const Chip(
+                    avatar: Icon(Icons.tune_rounded, size: 18),
+                    label: Text('Status'),
+                  ),
+                ),
+                PopupMenuButton<RequestSort>(
+                  tooltip: 'Sort requests',
+                  onSelected: (value) =>
+                      ref.read(requestSortProvider.notifier).select(value),
+                  itemBuilder: (_) => const [
+                    PopupMenuItem(
+                      value: RequestSort.newest,
+                      child: Text('Newest first'),
+                    ),
+                    PopupMenuItem(
+                      value: RequestSort.oldest,
+                      child: Text('Oldest first'),
+                    ),
+                    PopupMenuItem(
+                      value: RequestSort.category,
+                      child: Text('Category'),
+                    ),
+                    PopupMenuItem(
+                      value: RequestSort.location,
+                      child: Text('Location'),
+                    ),
+                  ],
+                  child: const Chip(
+                    avatar: Icon(Icons.sort_rounded, size: 18),
+                    label: Text('Sort'),
+                  ),
+                ),
+                PopupMenuButton<String>(
+                  tooltip: 'Filter category',
+                  onSelected: (value) => ref
+                      .read(requestCategoryFilterProvider.notifier)
+                      .select(value == 'all' ? null : value),
+                  itemBuilder: (_) => [
+                    const PopupMenuItem(
+                      value: 'all',
+                      child: Text('All categories'),
+                    ),
+                    ...categories.map(
+                      (category) =>
+                          PopupMenuItem(value: category, child: Text(category)),
+                    ),
+                  ],
+                  child: const Chip(
+                    avatar: Icon(Icons.category_outlined, size: 18),
+                    label: Text('Category'),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
             Row(
               children: [
                 _tab('Active', 0),
@@ -265,13 +355,55 @@ class _MyQueuesScreenState extends ConsumerState<MyQueuesScreen> {
 
   List<QueueRequest> _filtered(List<QueueRequest> items) {
     final filter = ref.watch(queueFilterProvider);
-    return switch (filter) {
+    var result = switch (filter) {
       QueueFilter.active =>
         items.where((r) => r.syncStatus == 'synced').toList(),
       QueueFilter.previous =>
         items.where((r) => r.syncStatus == 'conflict').toList(),
       QueueFilter.saved => items.where((r) => r.isSaved).toList(),
     };
+
+    final query = ref.watch(requestSearchProvider).trim().toLowerCase();
+    if (query.isNotEmpty) {
+      result = result.where((request) {
+        return request.serviceCategory.toLowerCase().contains(query) ||
+            request.location.toLowerCase().contains(query) ||
+            request.customerName.toLowerCase().contains(query) ||
+            (request.serverToken?.toLowerCase().contains(query) ?? false);
+      }).toList();
+    }
+
+    final status = ref.watch(requestStatusFilterProvider);
+    if (status != null) {
+      result = result.where((request) => request.syncStatus == status).toList();
+    }
+
+    final category = ref.watch(requestCategoryFilterProvider);
+    if (category != null) {
+      result = result
+          .where((request) => request.serviceCategory == category)
+          .toList();
+    }
+
+    final sort = ref.watch(requestSortProvider);
+    switch (sort) {
+      case RequestSort.newest:
+        result.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      case RequestSort.oldest:
+        result.sort((a, b) => a.createdAt.compareTo(b.createdAt));
+      case RequestSort.category:
+        result.sort(
+          (a, b) => a.serviceCategory.toLowerCase().compareTo(
+            b.serviceCategory.toLowerCase(),
+          ),
+        );
+      case RequestSort.location:
+        result.sort(
+          (a, b) =>
+              a.location.toLowerCase().compareTo(b.location.toLowerCase()),
+        );
+    }
+    return result;
   }
 
   Widget _tab(String label, int index) {

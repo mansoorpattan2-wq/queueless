@@ -10,11 +10,13 @@ class SyncService {
     this.api,
     this.connectivity, {
     Future<bool> Function()? networkAvailable,
+    this._onAccepted,
   }) : _networkAvailableOverride = networkAvailable;
   final RequestRepository repository;
   final ApiService api;
   final Connectivity connectivity;
   final Future<bool> Function()? _networkAvailableOverride;
+  final Future<void> Function(String requestId, String queueToken)? _onAccepted;
   Future<void>? _running;
   final Map<String, Future<void>> _inFlightRequests = {};
 
@@ -87,6 +89,7 @@ class SyncService {
         version: version.toInt(),
         acceptedAt: DateTime.parse(accepted),
       );
+      await _onAccepted?.call(request.id, token);
     } on ApiException catch (error) {
       if (error.type == ApiErrorType.conflict) {
         await repository.setStatus(

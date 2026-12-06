@@ -221,4 +221,15 @@ void main() {
     container.read(queueFilterProvider.notifier).select(QueueFilter.saved);
     expect(container.read(queueFilterProvider), QueueFilter.saved);
   });
+
+  test('request search and sort providers update selectively', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    container.read(requestSearchProvider.notifier).setQuery('Hospital');
+    container.read(requestSortProvider.notifier).select(RequestSort.location);
+
+    expect(container.read(requestSearchProvider), 'Hospital');
+    expect(container.read(requestSortProvider), RequestSort.location);
+  });
 }
